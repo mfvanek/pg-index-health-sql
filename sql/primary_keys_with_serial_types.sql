@@ -8,6 +8,7 @@
 -- Finds primary keys columns with serial type (smallserial/serial/bigserial)
 -- Instead of old smallserial/serial/bigserial new "generated as identity" syntax should be used
 -- for defining primary keys
+-- Serial and smallserial primary keys are also reported by primary_keys_with_integer_type (it is a different problem)
 -- Based on https://dba.stackexchange.com/questions/90555/postgresql-select-primary-key-as-serial-or-bigserial/
 -- See also https://wiki.postgresql.org/wiki/Don't_Do_This#Don.27t_use_serial
 -- and https://stackoverflow.com/questions/55300370/postgresql-serial-vs-identity
