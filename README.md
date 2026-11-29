@@ -78,6 +78,7 @@ For more information please see [PostgreSQL Versioning Policy](https://www.postg
 48. Columns with [enum](https://www.postgresql.org/docs/current/datatype-enum.html) type ([sql](https://github.com/mfvanek/pg-index-health-sql/blob/master/sql/columns_with_enum_type.sql)).
 49. Cyclical relationships between tables via foreign keys ([sql](https://github.com/mfvanek/pg-index-health-sql/blob/master/sql/cyclic_foreign_keys.sql)).
 50. Primary keys with [integer or smallint](https://squawkhq.com/docs/prefer-bigint-over-int) type instead of bigint ([sql](https://github.com/mfvanek/pg-index-health-sql/blob/master/sql/primary_keys_with_integer_type.sql)).
+51. Nullable columns with [boolean](https://www.postgresql.org/docs/current/datatype-boolean.html) type ([sql](https://github.com/mfvanek/pg-index-health-sql/blob/master/sql/columns_with_nullable_boolean.sql)).
 
 ## Local development
 
