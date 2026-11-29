@@ -8,7 +8,10 @@
 -- Finds tables that appear to be empty based on pg_catalog statistics.
 -- For regular tables, uses relpages = 0 (no data pages allocated) as the signal.
 -- For partitioned tables, aggregates relpages across all leaf partitions via pg_partition_tree(),
--- since the partitioned parent itself never stores data and always has relpages = 0.
+-- since the partitioned parent itself never stores data.
+-- The parent's own relpages is never used: it is 0 before ANALYZE and -1 after it.
+-- A partitioned table without any leaf partitions (no partitions at all, only partitioned descendants,
+-- or all partitions detached) cannot hold data and is always reported.
 -- Note: tables that had rows deleted but not yet vacuumed will still have relpages > 0 and won't appear here.
 --
 -- See also schemacrawler.tools.linter.LinterTableEmpty https://www.schemacrawler.com/lint.html
@@ -48,5 +51,6 @@ from
     tables_in_schema tis
     left join partition_pages pp on pp.root_oid = tis.oid
 where
-    coalesce(pp.total_pages, tis.relpages) = 0
+    (tis.relkind = 'r' and tis.relpages = 0) or
+    (tis.relkind = 'p' and coalesce(pp.total_pages, 0) = 0)
 order by table_name;
