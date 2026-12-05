@@ -80,6 +80,7 @@ For more information please see [PostgreSQL Versioning Policy](https://www.postg
 50. Primary keys with [integer or smallint](https://squawkhq.com/docs/prefer-bigint-over-int) type instead of bigint ([sql](https://github.com/mfvanek/pg-index-health-sql/blob/master/sql/primary_keys_with_integer_type.sql)).
 51. Nullable columns with [boolean](https://www.postgresql.org/docs/current/datatype-boolean.html) type ([sql](https://github.com/mfvanek/pg-index-health-sql/blob/master/sql/columns_with_nullable_boolean.sql)).
 52. Partitioned tables without [partitions](https://www.postgresql.org/docs/current/ddl-partitioning.html) ([sql](https://github.com/mfvanek/pg-index-health-sql/blob/master/sql/partitioned_tables_without_partitions.sql)).
+53. Unique indexes with nullable columns that do not prevent duplicates ([sql](https://github.com/mfvanek/pg-index-health-sql/blob/master/sql/unique_indexes_with_nullable_columns.sql)).
 
 ## Local development
 
