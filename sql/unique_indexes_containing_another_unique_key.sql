@@ -20,16 +20,21 @@
 -- Indexes with expressions or predicates and invalid indexes are not checked.
 -- Skipped cases:
 --   - the index is referenced by a foreign key (a composite foreign key requires a unique index on exactly its columns);
---   - the index is declared as "nulls not distinct" and the contained one is not (it adds a guarantee for rows with nulls).
+--   - the index is the replica identity of the table (logical replication needs it);
+--   - the index is declared as "nulls not distinct" and the contained one is not (it adds a guarantee for rows with nulls);
+--   - the index is immediate and the contained one is deferrable (it checks uniqueness per statement
+--     and can be used by "insert ... on conflict", while a deferrable constraint cannot).
+-- noqa: disable=ST06
 with
     unique_indexes as (
         select
             pi.indrelid,
             pi.indexrelid,
             pi.indnullsnotdistinct,
+            pi.indimmediate,
+            pi.indisreplident,
             pi.indrelid::regclass::text as table_name,
             pi.indexrelid::regclass::text as index_name,
-            pg_relation_size(pi.indexrelid) as index_size,
             /* only key columns: columns from the include clause (positions from indnkeyatts on) are not part of the uniqueness */
             (pi.indkey::int2[])[0:pi.indnkeyatts - 1] as key_cols,
             array_agg(quote_ident(col.attname) || ',' || col.attnotnull::text || ',' || col.atttypid::regtype::text order by u.attposition) as columns
@@ -52,10 +57,11 @@ with
 select
     a.table_name,
     a.index_name,
-    a.index_size,
+    /* sizes are calculated only for the found indexes: pg_relation_size() locks the index */
+    pg_relation_size(a.indexrelid) as index_size,
     a.columns,
     b.index_name as contained_index_name,
-    b.index_size as contained_index_size,
+    pg_relation_size(b.indexrelid) as contained_index_size,
     b.columns as contained_index_columns
 from
     unique_indexes a
@@ -64,8 +70,12 @@ from
         a.key_cols @> b.key_cols and /* the key columns of a contain all key columns of b, in any order */
         cardinality(a.key_cols) > cardinality(b.key_cols) /* strict superset: indexes with equal sets of columns are not reported */
 where
+    /* logical replication uses the replica identity index, so it is needed */
+    not a.indisreplident and
     /* "nulls not distinct" adds a guarantee for rows with nulls that the contained unique key does not give */
     not (a.indnullsnotdistinct and not b.indnullsnotdistinct) and
+    /* an immediate index checks uniqueness per statement and can be an "on conflict" arbiter; a deferrable one cannot */
+    not (a.indimmediate and not b.indimmediate) and
     /* a composite foreign key can reference only a unique index on exactly its columns, so the index is needed */
     not exists (
         select 1

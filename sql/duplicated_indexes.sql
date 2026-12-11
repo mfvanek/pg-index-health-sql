@@ -13,14 +13,14 @@
 -- and not_null is always false.
 -- Three or more identical indexes give a row for each pair of them.
 -- Invalid indexes are not checked: they are reported by the invalid_indexes check.
--- noqa: disable=ST05
+-- noqa: disable=ST05,ST06
 with
     index_info as (
         select
             pi.indrelid,
+            pi.indexrelid,
             pi.indrelid::regclass::text as table_name,
             pi.indexrelid::regclass::text as index_name,
-            pg_relation_size(pi.indexrelid) as index_size,
             (
                 pc.relam::text || ' ' || pi.indclass::text || ' ' || pi.indkey::text || ' ' ||
                 pi.indnkeyatts::text || ' ' || pi.indcollation::text || ' ' || pi.indoption::text || ' ' ||
@@ -53,10 +53,11 @@ with
 select
     a.table_name,
     a.index_name,
-    a.index_size,
+    /* sizes are calculated only for the found indexes: pg_relation_size() locks the index */
+    pg_relation_size(a.indexrelid) as index_size,
     a.columns,
     b.index_name as duplicate_index_name,
-    b.index_size as duplicate_index_size,
+    pg_relation_size(b.indexrelid) as duplicate_index_size,
     b.columns as duplicate_index_columns
 from
     index_info a
