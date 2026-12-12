@@ -10,7 +10,6 @@
 -- The final result can be obtained as an intersection of results from all hosts.
 -- Indexes on partitions that are attached to a partitioned index cannot be dropped separately,
 -- so they are counted together with their root index: scans and sizes are summed over all partitions.
--- noqa: disable=RF02
 with
     nsp as (
         select
